@@ -64,12 +64,14 @@ estimate_gwn_model <- function(x) {
   if(xts::is.xts(x)) {
     date_range = range(zoo::index(x))
     x_mat = zoo::coredata(x)
+  } else {
+    x_mat = as.matrix(x)
+    date_range = NULL
   }
   asset_names = colnames(x)
-  if(ncol(x) > 1) {
-    x_mat = as.matrix(x)
-  } else {
-    x_mat = matrix(x, ncol=1)
+  if (is.null(asset_names)) {
+    asset_names = paste0("Asset", 1:ncol(x_mat))
+    colnames(x_mat) = asset_names
   }
   if(ncol(x) > 1) {
     n.obs = nrow(x_mat)
