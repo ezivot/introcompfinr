@@ -4,12 +4,18 @@
 \alias{summary.gwn_model}
 \title{Summary method of class gwn_model}
 \usage{
-\method{summary}{gwn_model}(object, show_correlations = FALSE, ...)
+\method{summary}{gwn_model}(object, show_correlation = FALSE, show_covariance = FALSE, ...)
 }
 \arguments{
 \item{object, }{object of class gwn_fit}
 
-\item{show_correlations}{logical, whether to show pairwise correlations}
+\item{show_correlation}{logical, whether to show pairwise correlations together with
+standard errors and approximate 95\% confidence intervals. Ignored for single-asset
+models. Default is \code{FALSE}.}
+
+\item{show_covariance}{logical, whether to show pairwise covariances together with
+standard errors and approximate 95\% confidence intervals. Ignored for single-asset
+models. Default is \code{FALSE}.}
 
 \item{...}{additional arguments passed to \samp{summary()}}
 }
@@ -28,6 +34,7 @@ gwn_fit = estimate_gwn_model(exampleRetS[,"AMZN"])
 gwn_fit2 = estimate_gwn_model(exampleRetS)
 summary(gwn_fit)
 summary(gwn_fit2)
+summary(gwn_fit2, show_correlation = TRUE, show_covariance = TRUE)
 
 }
 \references{

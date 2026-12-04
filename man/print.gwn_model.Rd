@@ -4,10 +4,16 @@
 \alias{print.gwn_model}
 \title{Print method for objects of class \code{gwn_model}}
 \usage{
-\method{print}{gwn_model}(x, ...)
+\method{print}{gwn_model}(x, show_correlation = FALSE, show_covariance = FALSE, ...)
 }
 \arguments{
 \item{x}{object of class \code{gwn_model}}
+
+\item{show_correlation}{logical, if \code{TRUE} print the estimated pairwise correlations
+\code{rhohat}. Ignored for single-asset models. Default is \code{FALSE}.}
+
+\item{show_covariance}{logical, if \code{TRUE} print the estimated pairwise covariances
+\code{covhat}. Ignored for single-asset models. Default is \code{FALSE}.}
 
 \item{...}{... additional arguments passed to \samp{print()}}
 }
@@ -25,4 +31,5 @@ gwn_fit = estimate_gwn_model(exampleRetS[,"AMZN"])
 gwn_fit2 = estimate_gwn_model(exampleRetS)
 gwn_fit
 gwn_fit2
+print(gwn_fit2, show_correlation = TRUE, show_covariance = TRUE)
 }

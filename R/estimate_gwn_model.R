@@ -147,6 +147,10 @@ estimate_gwn_model <- function(x) {
 #' Print method for objects of class `gwn_model`
 #'
 #' @param x object of class `gwn_model`
+#' @param show_correlation logical, if `TRUE` print the estimated pairwise correlations
+#' `rhohat`. Ignored for single-asset models. Default is `FALSE`.
+#' @param show_covariance logical, if `TRUE` print the estimated pairwise covariances
+#' `covhat`. Ignored for single-asset models. Default is `FALSE`.
 #' @param ... ... additional arguments passed to \samp{print()}
 #'
 #' @export
@@ -162,7 +166,8 @@ estimate_gwn_model <- function(x) {
 #' gwn_fit2 = estimate_gwn_model(exampleRetS)
 #' gwn_fit
 #' gwn_fit2
-print.gwn_model <- function(x, ...) {
+#' print(gwn_fit2, show_correlation = TRUE, show_covariance = TRUE)
+print.gwn_model <- function(x, show_correlation = FALSE, show_covariance = FALSE, ...) {
   cat("Call:\n")
   print(x$call, ...)
   if(!is.null(x$date_range)) {
@@ -175,6 +180,14 @@ print.gwn_model <- function(x, ...) {
   colnames(coefs) = c("Mean", "Volatility")
   rownames(coefs) = colnames(x$ehat)
   print(round(coefs, 4), ...)
+  if(show_correlation && !is.null(x$rhohat)) {
+    cat("\nPairwise correlations:\n")
+    print(round(x$rhohat, 4), ...)
+  }
+  if(show_covariance && !is.null(x$covhat)) {
+    cat("\nPairwise covariances:\n")
+    print(round(x$covhat, 4), ...)
+  }
   invisible(x)
 }
 
@@ -187,7 +200,13 @@ print.gwn_model <- function(x, ...) {
 #'
 #' @param object, object of class gwn_fit
 #'
-#' @param show_correlations logical, whether to show pairwise correlations
+#' @param show_correlation logical, whether to show pairwise correlations together with
+#' standard errors and approximate 95% confidence intervals. Ignored for single-asset
+#' models. Default is `FALSE`.
+#'
+#' @param show_covariance logical, whether to show pairwise covariances together with
+#' standard errors and approximate 95% confidence intervals. Ignored for single-asset
+#' models. Default is `FALSE`.
 #'
 #' @param ... additional arguments passed to \samp{summary()}
 #'
@@ -205,10 +224,11 @@ print.gwn_model <- function(x, ...) {
 #' gwn_fit2 = estimate_gwn_model(exampleRetS)
 #' summary(gwn_fit)
 #' summary(gwn_fit2)
+#' summary(gwn_fit2, show_correlation = TRUE, show_covariance = TRUE)
 #'
 #' @export
 summary.gwn_model <-
-  function(object, show_correlations=FALSE, ...)
+  function(object, show_correlation=FALSE, show_covariance=FALSE, ...)
   {
     # compute approx 95% confidence interval for mean and volatility estimates
     lower_muhat = object$muhat - 2*object$se_muhat
@@ -235,7 +255,7 @@ summary.gwn_model <-
     cat("\n")
     print(round(ans,4), ...)
 
-    if(show_correlations) {
+    if(show_correlation && !is.null(object$rhohat)) {
       ans_corr = cbind(object$rhohat, object$se_rhohat)
       lower_rhohat  = object$rhohat - 2*object$se_rhohat
       upper_rhohat  = object$rhohat + 2*object$se_rhohat
@@ -246,6 +266,15 @@ summary.gwn_model <-
       cat("\nEstimated pairwise correlations:\n")
       print(round(ans_corr,4), ...)
 
+    }
+
+    if(show_covariance && !is.null(object$covhat)) {
+      lower_covhat = object$covhat - 2*object$se_cov
+      upper_covhat = object$covhat + 2*object$se_cov
+      ans_cov = cbind(object$covhat, object$se_cov, lower_covhat, upper_covhat)
+      colnames(ans_cov) = c("Covariance", "Std Error", "2.5%", "97.5%")
+      cat("\nEstimated pairwise covariances:\n")
+      print(round(ans_cov,4), ...)
     }
     invisible(object)
   }
